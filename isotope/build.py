@@ -24,7 +24,7 @@ def sign(path, identifier=None):
     run('codesign', '-f', '-s', identity, '--options', 'runtime', '--timestamp', *options, path)
 
 inputs = json.loads((src / 'inputs.json').read_text())
-if version.split('-irnbru.')[0] != '25.7.0':
+if version.split('+')[0] != '25.7.0':
     raise ValueError('Review the keyring inputs for this version')
 
 def unpack(component, destination):
@@ -79,7 +79,7 @@ with tempfile.TemporaryDirectory(dir=output.parent) as temp:
     run('clang++','-std=c++17','-fobjc-arc','-framework','Foundation','-framework','Security',
         f'-DTOOL="{tool}"',f'-DBUNDLE="{name}"','-D'+tool.upper(),src/'launcher.mm','-o',mac/tool)
     (contents/'Info.plist').write_bytes(plistlib.dumps(dict(CFBundleIdentifier='dev.mxcl.irnbru.'+tool,
-        CFBundleExecutable=tool,CFBundlePackageType='APPL',CFBundleVersion=version.split('-')[0], CFBundleShortVersionString=version)))
+        CFBundleExecutable=tool,CFBundlePackageType='APPL',CFBundleVersion=version.split('+')[0], CFBundleShortVersionString=version)))
     sign(worker, 'dev.mxcl.irnbru.' + tool + '.worker')
     sign(bundle)
     run('codesign','--verify','--deep','--strict',bundle)
